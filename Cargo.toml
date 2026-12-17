@@ -1,0 +1,58 @@
+[package]
+name = "music-library-tide-up"
+version = "0.1.0"
+edition = "2021"
+description = "Tidy up huge music libraries: rename, dedupe, covers, analysis (genre/key/BPM), MP3 320 conversion, genre merge"
+rust-version = "1.80"
+
+[features]
+default = ["ort-static"]
+# Static onnxruntime (downloaded by the build script from pyke's CDN) - used by the GitHub release build
+ort-static = ["ort/download-binaries", "ort/tls-native", "ort/copy-dylibs"]
+# Alternative: load onnxruntime.dll / libonnxruntime.so at run time (set ORT_DYLIB_PATH)
+ort-dynamic = ["ort/load-dynamic"]
+
+[dependencies]
+# --- GUI (same versions as the flac2mp3 app) ---
+eframe = { version = "0.29.1", default-features = false, features = ["glow", "default_fonts"] }
+egui_extras = "0.29.1"
+rfd = "0.15"
+arboard = { version = "3", default-features = false, features = ["image-data"] }
+# --- tags / audio ---
+lofty = "0.22.4"
+symphonia = { version = "0.5.5", features = ["all"] }
+mp3lame-encoder = "0.3.0"
+# --- ML / DSP ---
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "tracing"] }
+rustfft = "6"
+# --- misc ---
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp", "tiff", "ico"] }
+ureq = { version = "2.12", features = ["json"] }
+rayon = "1.10"
+walkdir = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+regex = "1"
+blake3 = "1"
+trash = "5"
+dirs = "5"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+unicode-normalization = "0.1"
+strsim = "0.11"
+base64 = "0.22"
+percent-encoding = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+rusty-chromaprint = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "unwind"
+strip = true
+
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 2
